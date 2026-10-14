@@ -224,6 +224,50 @@
     background:#EF4444; color:#fff; font-family:'Inter',sans-serif; font-size:10.5px; font-weight:800;
     line-height:1; margin-left:2px;
   }
+  /* Destaques da semana (público) */
+  .week-highlights{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    margin:-28px 0 20px; padding:10px 14px; border-radius:12px;
+    background:linear-gradient(90deg, rgba(244,190,44,0.10), rgba(244,190,44,0.02));
+    border:1px solid rgba(244,190,44,0.28); font-size:13px;
+  }
+  .week-highlights .wh-title{font-family:'Oswald',sans-serif; font-weight:600; color:var(--gold); letter-spacing:.4px; white-space:nowrap;}
+  .week-highlights .wh-item{display:inline-flex; align-items:center; gap:6px; color:var(--ink); white-space:nowrap;}
+  .week-highlights .wh-pts{font-family:'Oswald',sans-serif; font-weight:600; color:#86EFAC;}
+  .week-highlights .wh-unit{font-size:10.5px; color:var(--muted);}
+  @media (max-width:720px){ .week-highlights{margin:-12px 0 16px; font-size:12px; gap:6px 12px;} }
+
+  /* Admin: motivo + histórico de lançamentos */
+  .motivo-row{margin:14px 0 4px;}
+  .motivo-row label{display:block; font-size:11px; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); margin-bottom:4px;}
+  .motivo-row input{width:100%; box-sizing:border-box; background:rgba(255,255,255,0.05); border:1px solid var(--line); border-radius:8px; color:#fff; padding:9px 10px; font-family:'Inter',sans-serif; font-size:14px;}
+  .motivo-row input:focus{outline:2px solid var(--blue); outline-offset:1px;}
+  .lanc-area{margin-top:10px; border:1px solid var(--line); border-radius:10px; padding:12px; background:rgba(255,255,255,0.02);}
+  .lanc-tools{display:flex; gap:8px; margin-bottom:10px;}
+  .lanc-tools input{flex:1; min-width:0; background:rgba(255,255,255,0.05); border:1px solid var(--line); border-radius:999px; color:#fff; padding:8px 12px; font-family:'Inter',sans-serif; font-size:13px;}
+  .lanc-person-total{font-size:12.5px; color:var(--blue-light); margin:-2px 0 10px;}
+  .lanc-list{display:flex; flex-direction:column; gap:8px; max-height:42vh; overflow:auto; padding-right:4px;}
+  .lanc-lote{flex:none; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,0.03); overflow:hidden;}
+  .lanc-lote.undone{opacity:.55;}
+  .lanc-head{width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding:9px 12px; background:none; border:0; color:var(--ink); text-align:left; cursor:pointer; font-family:'Inter',sans-serif;}
+  .lanc-head:hover{background:rgba(255,255,255,0.04);}
+  .lanc-when{font-size:11.5px; color:var(--muted);}
+  .lanc-motivo{font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .lanc-motivo.empty{font-weight:400; font-style:italic; color:var(--muted);}
+  .lanc-sum{grid-row:1 / span 2; grid-column:2; align-self:center; text-align:right; font-size:12px; color:var(--muted); white-space:nowrap;}
+  .lanc-sum b{font-family:'Oswald',sans-serif; font-size:15px; color:#86EFAC; font-weight:600;}
+  .lanc-sum b.neg{color:#FCA5A5;}
+  .lanc-body{display:none; padding:0 12px 10px;}
+  .lanc-lote.open .lanc-body{display:block;}
+  .lanc-line{display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:4px 0; border-top:1px solid var(--line);}
+  .lanc-line .nm{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .lanc-line .nm small{color:var(--muted); margin-left:6px;}
+  .lanc-line .pt{font-family:'Oswald',sans-serif; font-weight:600; color:#86EFAC; white-space:nowrap;}
+  .lanc-line .pt.neg{color:#FCA5A5;}
+  .lanc-undo{margin-top:8px; padding:6px 12px; border-radius:8px; border:1px solid rgba(255,80,80,0.35); background:rgba(255,80,80,0.10); color:#ff9c9c; font-family:'Inter',sans-serif; font-size:12.5px; font-weight:600; cursor:pointer;}
+  .lanc-undo.confirm{background:rgba(255,80,80,0.28); color:#fff;}
+  .lanc-tag{font-size:10.5px; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted); margin-left:6px;}
+  .lanc-empty{font-size:12.5px; color:var(--muted); text-align:center; padding:14px; font-style:italic;}
   .no-results{
     text-align:center; padding:34px 20px; color:var(--muted);
     border:1px dashed var(--line); border-radius:14px; font-size:14px;
@@ -1177,11 +1221,24 @@
         <div class="save-note" id="bulkNote"></div>
       </div>
 
+      <div class="motivo-row">
+        <label for="ptsMotivo" data-i18n="motivo_label">Motivo do lançamento (opcional)</label>
+        <input type="text" id="ptsMotivo" maxlength="200" data-i18n-placeholder="motivo_ph" placeholder="Ex.: DDS 14/10, inspeção de EPI, ROS registrado...">
+      </div>
       <div class="modal-actions">
         <button class="btn-save" id="saveBtn" data-i18n="modal_save">Salvar e publicar</button>
         <button class="btn-close" id="closeBtn" data-i18n="modal_close">Fechar</button>
       </div>
       <div class="save-note" id="saveNote"></div>
+
+      <button class="add-btn" id="lancToggleBtn" data-i18n="lanc_toggle">🕘 Histórico de lançamentos</button>
+      <div class="lanc-area" id="lancArea" style="display:none;">
+        <div class="lanc-tools">
+          <input type="search" id="lancSearch" data-i18n-placeholder="lanc_search_ph" placeholder="Filtrar por nome ou motivo...">
+        </div>
+        <div class="lanc-person-total" id="lancPersonTotal"></div>
+        <div class="lanc-list" id="lancList"></div>
+      </div>
     </div>
 
   </div>
@@ -1230,6 +1287,15 @@ const I18N = {
     welcome_hint:'Tudo isso fica disponível clicando no ícone de engrenagem <span class="gear-inline">⚙</span> no rodapé da página.',
     welcome_cta:'Entendi, vamos lá!',
     save_success:'Placar publicado com sucesso!',
+    motivo_label:'Motivo do lançamento (opcional)', motivo_ph:'Ex.: DDS 14/10, inspeção de EPI, ROS registrado...',
+    lanc_toggle:'🕘 Histórico de lançamentos', lanc_search_ph:'Filtrar por nome ou motivo...', lanc_loading:'Carregando histórico...',
+    lanc_empty:'Nenhum lançamento registrado ainda. Eles aparecem aqui a partir da próxima vez que você salvar pontos.',
+    lanc_no_match:'Nenhum lançamento encontrado.', lanc_no_motivo:'(sem motivo informado)',
+    lanc_people:(n)=>`${n} pessoa${n===1?'':'s'}`, lanc_undo:'↶ Desfazer este lançamento', lanc_undo_confirm:'Confirmar: desfazer?',
+    lanc_undone:'desfeito', lanc_undo_ok:'Lançamento desfeito.', lanc_old_script:'O histórico precisa do Apps Script atualizado. Publique a versão nova do script.',
+    lanc_tipo_novo:'novo', lanc_tipo_removido:'removido', lanc_tipo_desfazer:'desfazer',
+    lanc_person_total:(n,p)=>`${n}: ${p>=0?'+':''}${p} pts nos lançamentos listados`,
+    wh_title:'🔥 Destaques da semana', wh_aria:'Quem mais pontuou nos últimos 7 dias',
     saving_many:'Salvando... com muitas linhas pode levar alguns segundos, não feche o painel.',
     save_error_connection:'A planilha não respondeu a tempo e não foi possível confirmar a gravação. Confira sua internet e clique em "Salvar e publicar" de novo — nada é duplicado se repetir.',
     save_error_busy:'Outra gravação ainda está em andamento. Aguarde alguns segundos e tente de novo.',
@@ -1298,6 +1364,15 @@ const I18N = {
     welcome_hint:'All of this is available by clicking the gear icon <span class="gear-inline">⚙</span> in the page footer.',
     welcome_cta:'Got it, let\'s go!',
     save_success:'Board published successfully!',
+    motivo_label:'Reason for this entry (optional)', motivo_ph:'E.g.: safety talk 10/14, PPE inspection, report filed...',
+    lanc_toggle:'🕘 Points history', lanc_search_ph:'Filter by name or reason...', lanc_loading:'Loading history...',
+    lanc_empty:'No entries recorded yet. They show up here from the next time you save points.',
+    lanc_no_match:'No entries found.', lanc_no_motivo:'(no reason given)',
+    lanc_people:(n)=>`${n} ${n===1?'person':'people'}`, lanc_undo:'↶ Undo this entry', lanc_undo_confirm:'Confirm: undo?',
+    lanc_undone:'undone', lanc_undo_ok:'Entry undone.', lanc_old_script:'History needs the updated Apps Script. Publish the new script version.',
+    lanc_tipo_novo:'new', lanc_tipo_removido:'removed', lanc_tipo_desfazer:'undo',
+    lanc_person_total:(n,p)=>`${n}: ${p>=0?'+':''}${p} pts in the listed entries`,
+    wh_title:'🔥 Top of the week', wh_aria:'Who scored the most in the last 7 days',
     saving_many:'Saving... with many rows this can take a few seconds, keep this panel open.',
     save_error_connection:'The spreadsheet did not respond in time and the save could not be confirmed. Check your connection and click "Save and publish" again — repeating does not duplicate anything.',
     save_error_busy:'Another save is still in progress. Wait a few seconds and try again.',
@@ -1366,6 +1441,15 @@ const I18N = {
     welcome_hint:'All das ist über das Zahnrad-Symbol <span class="gear-inline">⚙</span> in der Fußzeile der Seite verfügbar.',
     welcome_cta:'Verstanden, los geht\'s!',
     save_success:'Board erfolgreich veröffentlicht!',
+    motivo_label:'Grund der Buchung (optional)', motivo_ph:'Z. B.: Sicherheitsgespräch 14.10., PSA-Prüfung, Meldung erfasst...',
+    lanc_toggle:'🕘 Punkteverlauf', lanc_search_ph:'Nach Name oder Grund filtern...', lanc_loading:'Verlauf wird geladen...',
+    lanc_empty:'Noch keine Buchungen erfasst. Sie erscheinen hier ab dem nächsten Speichern.',
+    lanc_no_match:'Keine Buchungen gefunden.', lanc_no_motivo:'(kein Grund angegeben)',
+    lanc_people:(n)=>`${n} Person${n===1?'':'en'}`, lanc_undo:'↶ Diese Buchung rückgängig machen', lanc_undo_confirm:'Bestätigen: rückgängig?',
+    lanc_undone:'rückgängig', lanc_undo_ok:'Buchung rückgängig gemacht.', lanc_old_script:'Der Verlauf benötigt das aktualisierte Apps Script. Bitte neue Version veröffentlichen.',
+    lanc_tipo_novo:'neu', lanc_tipo_removido:'entfernt', lanc_tipo_desfazer:'rückgängig',
+    lanc_person_total:(n,p)=>`${n}: ${p>=0?'+':''}${p} Pkt. in den gelisteten Buchungen`,
+    wh_title:'🔥 Highlights der Woche', wh_aria:'Wer in den letzten 7 Tagen am meisten gepunktet hat',
     saving_many:'Wird gespeichert... bei vielen Zeilen kann das einige Sekunden dauern, Fenster bitte offen lassen.',
     save_error_connection:'Die Tabelle hat nicht rechtzeitig geantwortet, das Speichern konnte nicht bestätigt werden. Verbindung prüfen und erneut auf „Speichern" klicken — dabei wird nichts doppelt angelegt.',
     save_error_busy:'Ein anderer Speichervorgang läuft noch. Bitte einige Sekunden warten.',
@@ -1516,7 +1600,7 @@ function unitsNeededFor(unit){
 }
 
 function combinedSignature(unit){
-  return unitsNeededFor(unit).map(u=>JSON.stringify(data[u])).join('|');
+  return unitsNeededFor(unit).map(u=>JSON.stringify(data[u])).join('|') + '|' + JSON.stringify(data.destaques || null);
 }
 
 function latestUpdatedAt(unit){
@@ -1735,6 +1819,7 @@ function loadCachedData(){
     data.filial = cached.filial;
     data.matriz = cached.matriz;
     data.diasSemAcidentesDesde = cached.diasSemAcidentesDesde || '';
+    data.destaques = cached.destaques || null;
     updatedAt.filial = cached.updatedAtValue || null;
     updatedAt.matriz = cached.updatedAtValue || null;
     return true;
@@ -1746,6 +1831,7 @@ function saveCachedData(){
       filial: data.filial,
       matriz: data.matriz,
       diasSemAcidentesDesde: data.diasSemAcidentesDesde,
+      destaques: data.destaques || null,
       updatedAtValue: updatedAt.filial,
       savedAt: new Date().toISOString()
     }));
@@ -1760,6 +1846,7 @@ async function fetchAllData(){
     data.filial = Array.isArray(json.filial) ? json.filial : [];
     data.matriz = Array.isArray(json.matriz) ? json.matriz : [];
     data.diasSemAcidentesDesde = json.diasSemAcidentesDesde || '';
+    data.destaques = json.destaques || null;
     updatedAt.filial = json.updatedAt || null;
     updatedAt.matriz = json.updatedAt || null;
     setLiveState(true);
@@ -1785,14 +1872,14 @@ function rowsSignature(rows){
 // units = { filial:[{name,points}], matriz:[...] }  (pode mandar só uma)
 // Retorna { ok:true } ou { ok:false, error:'...' } — quem chama mostra a mensagem certa.
 let savingPoints = false;
-async function saveUnits(units){
+async function saveUnits(units, motivo){
   if(savingPoints) return { ok:false, error:'ocupado' };
   savingPoints = true;
   stopPolling(); // não consulta a planilha no meio da gravação
   try{
     let json;
     try{
-      json = await postAdmin({ type:'pontos', units: units }, 90000);
+      json = await postAdmin({ type:'pontos', units: units, motivo: motivo || '' }, 90000);
     }catch(e){
       console.error('Falha/demora ao salvar na planilha:', e);
       json = null;
@@ -1802,6 +1889,7 @@ async function saveUnits(units){
       // o Apps Script já devolve o placar atualizado — sem precisar de outra consulta
       if(Array.isArray(json.filial)) data.filial = json.filial;
       if(Array.isArray(json.matriz)) data.matriz = json.matriz;
+      if(json.destaques) data.destaques = json.destaques;
       const when = json.updatedAt || new Date().toISOString();
       updatedAt.filial = when; updatedAt.matriz = when;
       setLiveState(true);
@@ -1900,6 +1988,24 @@ function tierBadgeHtml(points, forPodium){
 }
 
 
+// "Destaques da semana": quem mais ganhou pontos nos últimos 7 dias (só nome e total).
+function weekHighlightsHtml(){
+  const d = data.destaques;
+  if(!d) return '';
+  let itens;
+  if(currentUnit === 'geral'){
+    itens = (d.filial||[]).map(x=>({...x, u:'filial'})).concat((d.matriz||[]).map(x=>({...x, u:'matriz'})))
+      .sort((a,b)=>b.pts-a.pts).slice(0,3);
+  } else {
+    itens = (d[currentUnit] || []).slice(0,3);
+  }
+  if(!itens.length) return '';
+  return `<div class="week-highlights" role="note" aria-label="${t('wh_aria')}">
+    <span class="wh-title">${t('wh_title')}</span>
+    ${itens.map(x=>`<span class="wh-item">${escapeHtml(x.name)} <span class="wh-pts">+${x.pts}</span>${x.u ? `<span class="wh-unit">${escapeHtml(unitLabel(x.u))}</span>` : ''}</span>`).join('')}
+  </div>`;
+}
+
 function renderBoard(){
   const rows = [...getRows(currentUnit)].sort((a,b)=>b.points-a.points);
   const board = document.getElementById('board');
@@ -1967,6 +2073,7 @@ function renderBoard(){
 
   board.innerHTML = `
     <div class="podium">${podiumHtml}</div>
+    ${weekHighlightsHtml()}
     ${noResults ? `<div class="no-results">Nenhum colaborador encontrado para "${escapeHtml(searchQuery)}".</div>` : ''}
     ${!noResults && filteredRest.length ? `
       <div class="list" id="listBox">
@@ -2603,11 +2710,13 @@ document.getElementById('saveBtn').addEventListener('click', async ()=>{
     const result = await saveUnits({
       filial: clean.filter(r=>r.unit==='filial').map(strip),
       matriz: clean.filter(r=>r.unit==='matriz').map(strip)
-    });
+    }, document.getElementById('ptsMotivo').value);
     setSaveBusy(false);
     if(!result.ok){ note.textContent = saveErrorText(result); return; }
     note.textContent = t('save_success_both');
-    setTimeout(()=>{ note.textContent=''; }, 3500);
+    document.getElementById('ptsMotivo').value = '';
+    lancCache = null; if(lancArea.style.display !== 'none') loadLancamentos();
+    clearSaveNoteLater();
     prevRendered = {}; renderBoard();
     renderEditRows(); // recarrega a lista já agrupada, com o que ficou salvo
     return;
@@ -2615,12 +2724,151 @@ document.getElementById('saveBtn').addEventListener('click', async ()=>{
 
   note.textContent = t('saving_many');
   setSaveBusy(true);
-  const result = await saveUnits({ [editUnit]: clean.map(r => ({ name: r.name.trim(), points: r.points })) });
+  const result = await saveUnits({ [editUnit]: clean.map(r => ({ name: r.name.trim(), points: r.points })) }, document.getElementById('ptsMotivo').value);
   setSaveBusy(false);
   if(!result.ok){ note.textContent = saveErrorText(result); return; }
   note.textContent = t('save_success');
-  setTimeout(()=>{ note.textContent=''; }, 3500);
+  document.getElementById('ptsMotivo').value = '';
+  lancCache = null; if(lancArea.style.display !== 'none') loadLancamentos();
+  clearSaveNoteLater();
   if(editUnit === currentUnit){ prevRendered = {}; renderBoard(); }
+  renderEditRows();
+});
+
+let saveNoteTimer = null;
+function clearSaveNoteLater(){
+  clearTimeout(saveNoteTimer);
+  saveNoteTimer = setTimeout(()=>{ document.getElementById('saveNote').textContent=''; }, 3500);
+}
+
+/* ---------------- Histórico de lançamentos (admin) ---------------- */
+const lancArea = document.getElementById('lancArea');
+const lancList = document.getElementById('lancList');
+const lancSearch = document.getElementById('lancSearch');
+const lancPersonTotal = document.getElementById('lancPersonTotal');
+let lancCache = null;          // lista bruta vinda do Apps Script
+const lancOpen = new Set();
+let lancConfirm = null;
+
+document.getElementById('lancToggleBtn').addEventListener('click', ()=>{
+  const showing = lancArea.style.display !== 'none';
+  lancArea.style.display = showing ? 'none' : 'block';
+  if(!showing){ loadLancamentos(); lancArea.scrollIntoView({block:'nearest'}); }
+});
+lancSearch.addEventListener('input', drawLancamentos);
+
+async function loadLancamentos(){
+  if(lancCache){ drawLancamentos(); return; }
+  lancList.innerHTML = `<div class="lanc-empty">${t('lanc_loading')}</div>`;
+  try{
+    const json = await postAdmin({ type:'lancamentos' });
+    if(!json.ok || !Array.isArray(json.lancamentos)){
+      lancList.innerHTML = `<div class="lanc-empty">${json.error === 'unidade inválida' ? t('lanc_old_script') : saveErrorText(json)}</div>`;
+      return;
+    }
+    lancCache = json.lancamentos;
+    drawLancamentos();
+  }catch(e){
+    lancList.innerHTML = `<div class="lanc-empty">${t('save_error_connection')}</div>`;
+  }
+}
+
+function fmtLancWhen(iso){
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  const locale = t('locale_code');
+  return d.toLocaleDateString(locale, {day:'2-digit', month:'2-digit', year:'numeric'}) + ' ' + d.toLocaleTimeString(locale, {hour:'2-digit', minute:'2-digit'});
+}
+function unitLabel(u){ return u === 'filial' ? t('tab_filial') : u === 'matriz' ? t('tab_matriz') : u; }
+
+function drawLancamentos(){
+  if(!lancCache) return;
+  const q = normalizeText(lancSearch.value || '');
+  // agrupa por lote (um clique em "Salvar e publicar"), mantendo a ordem: mais recente primeiro
+  const lotes = [];
+  const byId = {};
+  lancCache.forEach(r => {
+    if(!byId[r.lote]){ byId[r.lote] = { id:r.lote, ts:r.ts, motivo:r.motivo, desfeito:!!r.desfeito, desfazer:r.tipo==='desfazer', linhas:[] }; lotes.push(byId[r.lote]); }
+    byId[r.lote].linhas.push(r);
+    if(r.desfeito) byId[r.lote].desfeito = true;
+  });
+  let pessoaTotal = null, pessoaNome = '';
+  const visiveis = lotes.filter(l => {
+    if(!q) return true;
+    if(normalizeText(l.motivo).includes(q)) return true;
+    return l.linhas.some(x => normalizeText(x.name).includes(q));
+  });
+  if(q){
+    // se a busca bate com uma pessoa só, mostra o total dela nos lançamentos listados
+    const nomes = new Set();
+    lancCache.forEach(x => { if(normalizeText(x.name).includes(q)) nomes.add(x.name); });
+    if(nomes.size === 1){
+      pessoaNome = [...nomes][0];
+      pessoaTotal = lancCache.filter(x => x.name === pessoaNome && !x.desfeito && x.tipo !== 'desfazer').reduce((s,x)=>s + x.pts, 0);
+    }
+  }
+  lancPersonTotal.textContent = pessoaTotal !== null ? tf('lanc_person_total', pessoaNome, pessoaTotal) : '';
+
+  if(!lancCache.length){ lancList.innerHTML = `<div class="lanc-empty">${t('lanc_empty')}</div>`; return; }
+  if(!visiveis.length){ lancList.innerHTML = `<div class="lanc-empty">${t('lanc_no_match')}</div>`; return; }
+
+  lancList.innerHTML = visiveis.slice(0, 150).map(l => {
+    const total = l.linhas.reduce((s,x)=>s + x.pts, 0);
+    const linhas = (q ? [...l.linhas].sort((a,b)=> (normalizeText(b.name).includes(q)) - (normalizeText(a.name).includes(q))) : l.linhas)
+      .map(x => `<div class="lanc-line"><span class="nm">${escapeHtml(x.name)}<small>${escapeHtml(unitLabel(x.unit))}${x.tipo==='novo'||x.tipo==='removido' ? ' · ' + t('lanc_tipo_' + x.tipo) : ''}</small></span><span class="pt${x.pts<0?' neg':''}">${x.pts>0?'+':''}${x.pts}</span></div>`).join('');
+    const podeDesfazer = !l.desfeito && !l.desfazer;
+    return `
+      <div class="lanc-lote${lancOpen.has(l.id)?' open':''}${l.desfeito?' undone':''}" data-lote="${escapeHtml(l.id)}">
+        <button type="button" class="lanc-head" data-lanc-toggle="${escapeHtml(l.id)}">
+          <span class="lanc-when">${fmtLancWhen(l.ts)}${l.desfeito ? `<span class="lanc-tag">${t('lanc_undone')}</span>` : ''}${l.desfazer ? `<span class="lanc-tag">${t('lanc_tipo_desfazer')}</span>` : ''}</span>
+          <span class="lanc-motivo${l.motivo ? '' : ' empty'}">${l.motivo ? escapeHtml(l.motivo) : t('lanc_no_motivo')}</span>
+          <span class="lanc-sum"><b class="${total<0?'neg':''}">${total>0?'+':''}${total}</b> pts<br>${tf('lanc_people', l.linhas.length)}</span>
+        </button>
+        <div class="lanc-body">${linhas}
+          ${podeDesfazer ? `<button type="button" class="lanc-undo${lancConfirm===l.id?' confirm':''}" data-lanc-undo="${escapeHtml(l.id)}">${lancConfirm===l.id ? t('lanc_undo_confirm') : t('lanc_undo')}</button>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+lancList.addEventListener('click', async (e)=>{
+  const tg = e.target.closest('[data-lanc-toggle]');
+  if(tg){
+    const id = tg.dataset.lancToggle;
+    if(lancOpen.has(id)) lancOpen.delete(id); else lancOpen.add(id);
+    tg.parentElement.classList.toggle('open');
+    return;
+  }
+  const ub = e.target.closest('[data-lanc-undo]');
+  if(!ub) return;
+  const id = ub.dataset.lancUndo;
+  if(lancConfirm !== id){ lancConfirm = id; drawLancamentos(); return; } // 1º clique pede confirmação
+  lancConfirm = null;
+  if(savingPoints) return;
+  savingPoints = true;
+  ub.disabled = true; ub.textContent = t('saving');
+  const note = document.getElementById('saveNote');
+  try{
+    const json = await postAdmin({ type:'desfazer', lote: id }, 90000);
+    if(json.ok){
+      if(Array.isArray(json.filial)) data.filial = json.filial;
+      if(Array.isArray(json.matriz)) data.matriz = json.matriz;
+      if(json.destaques) data.destaques = json.destaques;
+      saveCachedData();
+      note.textContent = t('lanc_undo_ok');
+      clearSaveNoteLater();
+      prevRendered = {}; renderBoard(); renderEditRows();
+      lancCache = null; await loadLancamentos();
+    } else {
+      note.textContent = saveErrorText(json);
+      drawLancamentos();
+    }
+  }catch(err){
+    note.textContent = t('save_error_connection');
+    drawLancamentos();
+  }finally{
+    savingPoints = false;
+  }
 });
 
 /* ---------------- Dica de segurança rotativa ---------------- */
