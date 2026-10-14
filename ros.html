@@ -418,9 +418,61 @@
   .save-note{font-size:12px; color:var(--blue-light); height:16px; margin-top:8px; text-align:center;}
 
   /* ---------- Formulário de cadastro manual de ROS ---------- */
-  .ros-edit-list{display:flex; flex-direction:column; gap:14px; margin-bottom:12px; max-height:50vh; overflow:auto; padding-right:4px;}
-  .ros-edit-card{background:rgba(255,255,255,0.04); border:1px solid var(--line); border-radius:var(--radius-md); padding:14px;}
-  .ros-edit-card-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .ros-edit-list{display:flex; flex-direction:column; gap:8px; margin-bottom:12px; max-height:56vh; overflow:auto; padding-right:4px;}
+  .ros-edit-card{flex:none; background:rgba(255,255,255,0.04); border:1px solid var(--line); border-radius:var(--radius-md); padding:0; overflow:hidden;}
+  .ros-edit-card.open{border-color:rgba(0,159,227,0.55); background:rgba(0,159,227,0.06);}
+  .ros-edit-card.is-new{border-color:rgba(34,197,94,0.55);}
+  .ros-edit-card .ros-edit-body{display:none; padding:4px 14px 14px;}
+  .ros-edit-card.open .ros-edit-body{display:block;}
+  .ros-edit-summary{
+    width:100%; display:grid; grid-template-columns:auto auto minmax(0,1fr) auto auto; align-items:center; gap:10px;
+    padding:10px 12px; background:none; border:0; color:var(--ink); cursor:pointer; text-align:left;
+    font-family:'Inter',sans-serif; font-size:13px;
+  }
+  .ros-edit-summary:hover{background:rgba(255,255,255,0.04);}
+  .ros-edit-summary .sum-id{font-family:'Oswald',sans-serif; font-weight:700; color:var(--blue-light); white-space:nowrap;}
+  .ros-edit-summary .sum-desc{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink);}
+  .ros-edit-summary .sum-desc.empty{color:var(--muted); font-style:italic;}
+  .ros-edit-summary .sum-meta{color:var(--muted); font-size:11.5px; white-space:nowrap;}
+  .ros-edit-summary .sum-chev{color:var(--muted); transition:transform .2s ease;}
+  .ros-edit-card.open .sum-chev{transform:rotate(90deg); color:var(--blue-light);}
+  .ros-edit-summary .ros-status{font-size:10px; padding:2px 8px; justify-self:start;}
+  .sum-dirty{display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--gold); margin-left:6px; vertical-align:middle;}
+  .ros-edit-toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:4px 0 10px;}
+  .ros-edit-toolbar .ros-new-btn{
+    flex:none; padding:9px 16px; border-radius:999px; border:0; cursor:pointer;
+    background:var(--blue); color:#031A22; font-family:'Oswald',sans-serif; font-weight:600; font-size:13.5px; letter-spacing:.3px;
+  }
+  .ros-edit-toolbar .ros-new-btn:hover{background:#22B2EE;}
+  .ros-edit-search{
+    flex:1 1 200px; min-width:0; padding:9px 12px; border-radius:999px; border:1px solid var(--line);
+    background:rgba(255,255,255,0.05); color:#fff; font-family:'Inter',sans-serif; font-size:13px;
+  }
+  .ros-edit-search:focus{outline:2px solid var(--blue); outline-offset:1px;}
+  .ros-edit-filters{display:flex; flex-wrap:wrap; gap:6px; width:100%;}
+  .ros-edit-filters button{
+    padding:5px 11px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,0.03);
+    color:var(--muted); font-family:'Inter',sans-serif; font-size:12px; font-weight:600; cursor:pointer;
+  }
+  .ros-edit-filters button.active{background:rgba(0,159,227,0.18); border-color:var(--blue); color:var(--blue-light);}
+  .ros-edit-count{font-size:11.5px; color:var(--muted); margin-left:auto; align-self:center;}
+  .ros-edit-hint{font-size:12px; color:var(--muted); margin:2px 0 8px;}
+  .ros-edit-hint summary{cursor:pointer; color:var(--blue-light); font-weight:600; list-style:none;}
+  .ros-edit-hint summary::-webkit-details-marker{display:none;}
+  .ros-edit-hint p{margin:6px 0 0; line-height:1.55;}
+  .ros-unsaved{font-size:12px; color:var(--gold); text-align:center; min-height:16px; margin-top:4px;}
+  .ros-edit-this-btn{
+    display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px;
+    border:1px solid rgba(0,159,227,0.45); background:rgba(0,159,227,0.12); color:var(--blue-light);
+    font-family:'Inter',sans-serif; font-size:11.5px; font-weight:600; cursor:pointer;
+  }
+  .ros-edit-this-btn:hover{background:rgba(0,159,227,0.22);}
+  @media (max-width:520px){
+    .ros-edit-summary{grid-template-columns:auto minmax(0,1fr) auto; row-gap:4px;}
+    .ros-edit-summary .sum-meta{display:none;}
+    .ros-edit-summary .sum-desc{grid-column:1 / -1; grid-row:2;}
+  }
+  .ros-edit-card-header{display:flex; align-items:center; justify-content:flex-end; margin:6px 0 10px;}
   .ros-edit-card-title{font-family:'Oswald',sans-serif; font-weight:700; font-size:13px; color:var(--blue-light); letter-spacing:0.3px;}
   .ros-edit-remove{
     background:rgba(255,80,80,0.12); border:1px solid rgba(255,80,80,0.3); border-radius:8px;
@@ -682,14 +734,23 @@
     </div>
 
     <div id="rosAdminPanelEdit">
-      <div class="sub" data-i18n="admin_edit_sub">
-        Preencha os campos de cada ROS manualmente. Use os status e níveis de risco das listas — são eles que colorem
-        o card certinho. O histórico de mudança de status é gerado sozinho: pra ele continuar reconhecendo o mesmo ROS
-        entre uma atualização e outra, evite reescrever a Descrição ou o Aberto por depois de criado — só o Status pode
-        mudar à vontade.
+      <details class="ros-edit-hint">
+        <summary data-i18n="admin_edit_hint_title">ⓘ Como preencher</summary>
+        <p data-i18n="admin_edit_sub">Use os status e níveis de risco das listas — são eles que colorem o card certinho. O número do ROS é gerado sozinho ao salvar e o histórico de mudança de status também.</p>
+      </details>
+      <div class="ros-edit-toolbar">
+        <button type="button" class="ros-new-btn" id="rosAddBtn" data-i18n="edit_new_btn">+ Novo ROS</button>
+        <input type="search" class="ros-edit-search" id="rosEditSearch" data-i18n-placeholder="edit_search_ph" placeholder="Buscar por nº, descrição, local, quem abriu...">
+        <div class="ros-edit-filters" id="rosEditFilters">
+          <button type="button" data-f="todos" class="active" data-i18n="tab_todos">Todos</button>
+          <button type="button" data-f="aberto" data-i18n="tab_abertos">Abertos</button>
+          <button type="button" data-f="andamento" data-i18n="tab_andamento">Em andamento</button>
+          <button type="button" data-f="concluido" data-i18n="tab_concluidos">Concluídos</button>
+          <span class="ros-edit-count" id="rosEditCount"></span>
+        </div>
       </div>
       <div class="ros-edit-list" id="rosEditList"></div>
-      <button type="button" class="ros-add-btn" id="rosAddBtn" data-i18n="modal_add">+ adicionar ROS</button>
+      <div class="ros-unsaved" id="rosUnsaved"></div>
       <div class="modal-actions">
         <button class="btn-save" id="rosSaveBtn" data-i18n="modal_save">Salvar e publicar</button>
         <button class="btn-close" id="rosCloseBtn" data-i18n="modal_close">Fechar</button>
@@ -730,7 +791,10 @@ const I18N = {
     edit_new_ros:'ROS novo', edit_remove:'🗑 remover', edit_not_informed:'Não informado', field_unidade:'Unidade',
     ph_local:'Ex.: Setor de expedição', ph_opened_by:'Nome de quem abriu', ph_description:'O que foi encontrado',
     ph_action:'O que será feito pra resolver', ph_responsible:'Quem vai executar',
-    admin_edit_sub:'Preencha os campos de cada ROS manualmente. Use os status e níveis de risco das listas — são eles que colorem o card certinho. O histórico de mudança de status é gerado sozinho: pra ele continuar reconhecendo o mesmo ROS entre uma atualização e outra, evite reescrever a Descrição ou o Aberto por depois de criado — só o Status pode mudar à vontade.',
+    admin_edit_sub:'Use os status e níveis de risco das listas — são eles que colorem o card certinho. O número do ROS é gerado sozinho ao salvar, e o histórico de mudança de status também. Clique num ROS pra abrir e editar; nada vai pro ar até "Salvar e publicar".',
+    admin_edit_hint_title:'ⓘ Como preencher', edit_new_btn:'+ Novo ROS', edit_search_ph:'Buscar por nº, descrição, local, quem abriu...',
+    edit_count:(v,t)=> v===t ? `${t} ROS` : `${v} de ${t} ROS`, edit_no_match:'Nenhum ROS encontrado com esse filtro.',
+    edit_no_desc:'(sem descrição)', edit_unsaved:(n)=>`● ${n} ROS com alterações não salvas`, edit_this:'Editar', edit_new_tag:'NOVO',
     edit_empty:'Nenhum ROS cadastrado ainda. Clique em "+ adicionar ROS" pra criar o primeiro.',
     analise_sub:'Indicadores de maturidade calculados a partir do histórico de status dos ROS.',
     analise_avg_resolution:'Tempo médio de resolução', analise_avg_label:'média entre abrir e concluir',
@@ -774,7 +838,10 @@ const I18N = {
     edit_new_ros:'New report', edit_remove:'🗑 remove', edit_not_informed:'Not informed', field_unidade:'Unit',
     ph_local:'e.g.: Shipping area', ph_opened_by:'Reporter name', ph_description:'What was found',
     ph_action:'What will be done to fix it', ph_responsible:'Who will execute it',
-    admin_edit_sub:'Fill in each report manually. Use the status and risk levels from the lists — they color the card correctly. Status change history is generated automatically: to keep recognizing the same report between updates, avoid rewriting the Description or Reported by after creation — only Status can change freely.',
+    admin_edit_sub:'Use the status and risk levels from the lists — they color the card correctly. The report number and the status history are generated automatically when you save. Click a report to open and edit it; nothing goes live until "Save and publish".',
+    admin_edit_hint_title:'ⓘ How to fill in', edit_new_btn:'+ New report', edit_search_ph:'Search by no., description, location, reporter...',
+    edit_count:(v,t)=> v===t ? `${t} reports` : `${v} of ${t} reports`, edit_no_match:'No report matches this filter.',
+    edit_no_desc:'(no description)', edit_unsaved:(n)=>`● ${n} report(s) with unsaved changes`, edit_this:'Edit', edit_new_tag:'NEW',
     edit_empty:'No reports registered yet. Click "+ add report" to create the first one.',
     analise_sub:'Maturity indicators calculated from the reports\' status history.',
     analise_avg_resolution:'Average resolution time', analise_avg_label:'average time to open and close',
@@ -818,7 +885,10 @@ const I18N = {
     edit_new_ros:'Neue Meldung', edit_remove:'🗑 entfernen', edit_not_informed:'Nicht angegeben', field_unidade:'Einheit',
     ph_local:'z. B.: Versandbereich', ph_opened_by:'Name des Melders', ph_description:'Was festgestellt wurde',
     ph_action:'Was zur Behebung getan wird', ph_responsible:'Wer es ausführen wird',
-    admin_edit_sub:'Füllen Sie die Felder jeder Meldung manuell aus. Verwenden Sie die Status- und Risikostufen aus den Listen — sie färben die Karte korrekt ein. Der Statusverlauf wird automatisch erstellt: Damit dieselbe Meldung zwischen Aktualisierungen weiterhin erkannt wird, vermeiden Sie es, die Beschreibung oder "Gemeldet von" nach der Erstellung zu ändern — nur der Status kann frei geändert werden.',
+    admin_edit_sub:'Verwenden Sie die Status- und Risikostufen aus den Listen — sie färben die Karte korrekt ein. Meldungsnummer und Statusverlauf werden beim Speichern automatisch erzeugt. Klicken Sie auf eine Meldung, um sie zu bearbeiten; erst „Speichern und veröffentlichen" macht sie sichtbar.',
+    admin_edit_hint_title:'ⓘ Ausfüllhinweise', edit_new_btn:'+ Neue Meldung', edit_search_ph:'Suche nach Nr., Beschreibung, Ort, Melder...',
+    edit_count:(v,t)=> v===t ? `${t} Meldungen` : `${v} von ${t} Meldungen`, edit_no_match:'Keine Meldung passt zu diesem Filter.',
+    edit_no_desc:'(ohne Beschreibung)', edit_unsaved:(n)=>`● ${n} Meldung(en) mit ungespeicherten Änderungen`, edit_this:'Bearbeiten', edit_new_tag:'NEU',
     edit_empty:'Noch keine Meldungen erfasst. Klicken Sie auf "+ Meldung hinzufügen", um die erste zu erstellen.',
     analise_sub:'Reifegrad-Indikatoren, berechnet aus dem Statusverlauf der Meldungen.',
     analise_avg_resolution:'Durchschnittliche Lösungszeit', analise_avg_label:'durchschnittliche Zeit von Eröffnung bis Abschluss',
@@ -1245,6 +1315,7 @@ function rosDetailBodyHtml(item){
             <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.5-1.5"></path>
           </svg>
         </button>
+        ${ADMIN_MODE ? `<button type="button" class="ros-edit-this-btn" id="rosEditThisBtn" data-edit-id="${item.id}">✎ ${t('edit_this')}</button>` : ''}
       </div>
       <span class="ros-status ${statusClass(item.status)}">${escapeHtml(statusLabel(item.status))}</span>
     </div>
@@ -1718,10 +1789,14 @@ function rosEditCardHtml(i, item){
   const riscoOpts = [['', t('edit_not_informed')], ['Baixo', t('risco_baixo')], ['Médio', t('risco_medio')], ['Alto', t('risco_alto')]].map(([v,l]) =>
     `<option value="${v}" ${item.nivelRisco === v ? 'selected' : ''}>${l}</option>`).join('');
 
+  const open = rosOpen.has(item._uid);
   return `
-  <div class="ros-edit-card">
+  <div class="ros-edit-card${open ? ' open' : ''}${item.id ? '' : ' is-new'}" data-uid="${item._uid}">
+    <button type="button" class="ros-edit-summary" data-toggle="${item._uid}">
+      ${rosSummaryInner(item)}
+    </button>
+    <div class="ros-edit-body">
     <div class="ros-edit-card-header">
-      <span class="ros-edit-card-title">${item.id ? 'ROS #' + item.id : t('edit_new_ros')}</span>
       <button type="button" class="ros-edit-remove" data-remove="${i}">${t('edit_remove')}</button>
     </div>
     <div class="ros-edit-grid">
@@ -1766,38 +1841,127 @@ function rosEditCardHtml(i, item){
         <input type="text" data-idx="${i}" data-field="responsavelPlano" value="${escapeAttr(item.responsavelPlano)}" placeholder="${t('ph_responsible')}">
       </div>
     </div>
+    </div>
   </div>`;
 }
+
+/* ---- Lista do painel: compacta (clique pra abrir), mais recentes no topo,
+        com busca e filtro de status. O filtro é só visual: ao salvar, vai TUDO. ---- */
+let rosOpen = new Set();       // _uid dos cards abertos
+let rosUidSeq = 0;
+let rosEditFilter = 'todos';
+let rosEditQuery = '';
+const rosEditSearch = document.getElementById('rosEditSearch');
+const rosEditCount = document.getElementById('rosEditCount');
+const rosUnsaved = document.getElementById('rosUnsaved');
+
+function statusKey(status){
+  const s = String(status || '').trim().toLowerCase();
+  if(s.includes('andamento')) return 'andamento';
+  if(s === 'concluído' || s === 'concluido' || s === 'fechado') return 'concluido';
+  return 'aberto';
+}
+function rosSummaryInner(item){
+  const desc = String(item.descricao || '').trim();
+  const data = item.dataAbertura ? isoToBr(item.dataAbertura) : '';
+  return `
+      <span class="sum-id">${item.id ? 'ROS #' + item.id : `<span style="color:#86EFAC">${t('edit_new_tag')}</span>`}${item._dirty ? '<span class="sum-dirty"></span>' : ''}</span>
+      <span class="ros-status ${statusClass(item.status)}">${escapeHtml(statusLabel(item.status))}</span>
+      <span class="sum-desc${desc ? '' : ' empty'}">${desc ? escapeHtml(desc) : t('edit_no_desc')}</span>
+      <span class="sum-meta">${escapeHtml(item.unidade || '')}${item.unidade && data ? ' · ' : ''}${escapeHtml(data)}</span>
+      <span class="sum-chev">›</span>`;
+}
+function rosMatches(item){
+  if(!item.id) return true; // ROS novo (ainda não salvo) sempre aparece
+  if(rosEditFilter !== 'todos' && statusKey(item.status) !== rosEditFilter) return false;
+  const q = normalizeEdit(rosEditQuery.replace(/^#/, ''));
+  if(!q) return true;
+  if(/^\d+$/.test(q)) return String(item.id) === q || String(item.id).startsWith(q);
+  return [item.descricao, item.local, item.abertoPor, item.responsavelPlano, item.unidade, item.planoAcao]
+    .some(v => normalizeEdit(v).includes(q));
+}
+function normalizeEdit(v){
+  return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+function updateUnsaved(){
+  const n = rosBuffer.filter(r => r._dirty || !r.id).length + rosRemovedCount;
+  rosUnsaved.textContent = n ? tf('edit_unsaved', n) : '';
+}
+let rosRemovedCount = 0;
 
 function drawRosForm(){
   if(rosBuffer.length === 0){
     rosEditList.innerHTML = `<div class="ros-edit-empty">${t('edit_empty')}</div>`;
+    rosEditCount.textContent = '';
+    updateUnsaved();
     return;
   }
-  rosEditList.innerHTML = rosBuffer.map((item, i) => rosEditCardHtml(i, item)).join('');
+  const visiveis = [];
+  rosBuffer.forEach((item, i) => { if(rosMatches(item)) visiveis.push(rosEditCardHtml(i, item)); });
+  rosEditList.innerHTML = visiveis.length ? visiveis.join('') : `<div class="ros-edit-empty">${t('edit_no_match')}</div>`;
+  const totalSalvos = rosBuffer.length;
+  rosEditCount.textContent = tf('edit_count', visiveis.length, totalSalvos);
+  updateUnsaved();
 }
 
 // Delegação de evento: atualiza o buffer sem redesenhar a lista a cada tecla digitada
 // (evita perder o foco/cursor do campo que está sendo editado).
-rosEditList.addEventListener('input', (e) => {
+function onRosField(e){
   const idx = e.target.dataset.idx;
   const field = e.target.dataset.field;
   if(idx === undefined || !field) return;
-  rosBuffer[Number(idx)][field] = e.target.value;
-});
+  const item = rosBuffer[Number(idx)];
+  if(item[field] === e.target.value) return;
+  item[field] = e.target.value;
+  item._dirty = true;
+  // atualiza só o resumo do card (sem redesenhar a lista, pra não perder o foco)
+  const card = e.target.closest('.ros-edit-card');
+  const sum = card && card.querySelector('.ros-edit-summary');
+  if(sum) sum.innerHTML = rosSummaryInner(item);
+  updateUnsaved();
+}
+rosEditList.addEventListener('input', onRosField);
+rosEditList.addEventListener('change', onRosField); // selects e datas em alguns navegadores só disparam 'change'
 rosEditList.addEventListener('click', (e) => {
-  const removeIdx = e.target.dataset.remove;
-  if(removeIdx === undefined) return;
-  rosBuffer.splice(Number(removeIdx), 1);
+  const toggle = e.target.closest('[data-toggle]');
+  if(toggle){
+    const uid = Number(toggle.dataset.toggle);
+    const card = toggle.closest('.ros-edit-card');
+    if(rosOpen.has(uid)){ rosOpen.delete(uid); card.classList.remove('open'); }
+    else { rosOpen.add(uid); card.classList.add('open'); }
+    return;
+  }
+  const rm = e.target.closest('[data-remove]');
+  if(!rm) return;
+  const item = rosBuffer[Number(rm.dataset.remove)];
+  if(item && item.id) rosRemovedCount++;
+  rosBuffer.splice(Number(rm.dataset.remove), 1);
   drawRosForm();
 });
 document.getElementById('rosAddBtn').addEventListener('click', () => {
-  rosBuffer.push(blankRosEntry());
+  const novo = blankRosEntry();
+  novo._uid = ++rosUidSeq;
+  novo.dataAbertura = new Date().toISOString().slice(0,10); // hoje, já preenchido
+  rosBuffer.unshift(novo);   // entra no topo — sem precisar rolar até o fim
+  rosOpen.add(novo._uid);
+  drawRosForm();
+  rosEditList.scrollTop = 0;
+  const first = rosEditList.querySelector(`.ros-edit-card[data-uid="${novo._uid}"] select, .ros-edit-card[data-uid="${novo._uid}"] input`);
+  if(first) first.focus();
+});
+rosEditSearch.addEventListener('input', () => { rosEditQuery = rosEditSearch.value; drawRosForm(); });
+document.getElementById('rosEditFilters').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-f]');
+  if(!b) return;
+  rosEditFilter = b.dataset.f;
+  document.querySelectorAll('#rosEditFilters button').forEach(x => x.classList.toggle('active', x === b));
   drawRosForm();
 });
 
-document.getElementById('gearBtn').addEventListener('click', () => {
+// Abre o painel já no ROS pedido (usado pelo botão "Editar" nos detalhes)
+function openRosAdmin(focusId){
   rosBuffer = allRos.map(item => ({
+    _uid: ++rosUidSeq,
     id: item.id,
     unidade: item.unidade || '',
     status: item.status || 'Aberto',
@@ -1809,11 +1973,31 @@ document.getElementById('gearBtn').addEventListener('click', () => {
     planoAcao: item.planoAcao || '',
     responsavelPlano: item.responsavelPlano || '',
     prazo: brToIso(item.prazo)
-  }));
+  })).sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0)); // mais recentes primeiro
+  rosOpen = new Set();
+  rosRemovedCount = 0;
+  rosEditFilter = 'todos';
+  document.querySelectorAll('#rosEditFilters button').forEach(x => x.classList.toggle('active', x.dataset.f === 'todos'));
+  rosEditQuery = focusId ? String(focusId) : '';
+  rosEditSearch.value = rosEditQuery;
+  if(focusId){
+    const alvo = rosBuffer.find(r => String(r.id) === String(focusId));
+    if(alvo) rosOpen.add(alvo._uid);
+  }
   drawRosForm();
+  rosEditList.scrollTop = 0;
   rosSaveNote.textContent = '';
   rosOverlay.classList.add('show');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#rosEditThisBtn');
+  if(!b) return;
+  const id = b.dataset.editId;
+  closeRosDetail();
+  openRosAdmin(id);
 });
+
+document.getElementById('gearBtn').addEventListener('click', () => openRosAdmin(null));
 document.getElementById('rosCloseBtn').addEventListener('click', () => {
   rosOverlay.classList.remove('show');
 });
@@ -1822,7 +2006,9 @@ rosOverlay.addEventListener('click', (e) => {
 });
 
 document.getElementById('rosSaveBtn').addEventListener('click', async () => {
-  const rows = rosBuffer.map(item => ({
+  const ordenados = rosBuffer.filter(r => r.id).sort((a, b) => Number(a.id) - Number(b.id))
+    .concat(rosBuffer.filter(r => !r.id).reverse()); // novos no fim, na ordem em que foram criados
+  const rows = ordenados.map(item => ({
     id: item.id || null,
     unidade: item.unidade,
     status: item.status,
