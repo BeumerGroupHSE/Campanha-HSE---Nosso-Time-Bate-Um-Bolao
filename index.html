@@ -635,7 +635,8 @@
     resize:vertical;
   }
   .bulk-area textarea:focus{outline:2px solid var(--blue); outline-offset:1px;}
-  .bulk-actions{display:flex; gap:10px; margin-top:8px;}
+  .bulk-actions{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .edit-row input.bumped{border-color:rgba(34,197,94,0.75); box-shadow:0 0 0 2px rgba(34,197,94,0.18);}
   .bulk-actions button{
     flex:1; padding:9px; border-radius:8px; font-family:'Oswald',sans-serif; font-weight:600;
     font-size:13px; cursor:pointer; border:none;
@@ -1169,7 +1170,8 @@
         <div class="bulk-hint" data-i18n="bulk_hint">Cole duas colunas do Excel (Nome e Total), uma pessoa por linha. Quem já existir na lista tem os pontos atualizados; nomes novos são adicionados.</div>
         <textarea id="bulkTextarea" placeholder="Ex.: (cole aqui, direto do Excel)&#10;Adriano Magela de Oliveira	145&#10;Agnaldo Lauriano Nunes Dias	90"></textarea>
         <div class="bulk-actions">
-          <button class="btn-save" id="bulkApplyBtn" data-i18n="bulk_apply">Aplicar</button>
+          <button class="btn-save" id="bulkSumBtn" data-i18n="bulk_sum">+ Somar aos pontos</button>
+          <button class="btn-close" id="bulkApplyBtn" data-i18n="bulk_replace">Substituir total</button>
           <button class="btn-close" id="bulkCancelBtn" data-i18n="bulk_cancel">Cancelar</button>
         </div>
         <div class="save-note" id="bulkNote"></div>
@@ -1204,7 +1206,7 @@ const I18N = {
     board_subtitle_cap:'Campanha de Segurança do Trabalho',
     tab_filial:'Filial', tab_matriz:'Matriz', tab_geral:'Geral', tab_ambas:'Ambas',
     edit_choose_unit:'Unidade?', edit_unit_missing:'Escolha a unidade das linhas destacadas em vermelho antes de salvar.',
-    bulk_hint_both:'Cole do Excel: Nome e Total, uma pessoa por linha (pode incluir uma coluna Unidade: Filial ou Matriz). Quem já existir em qualquer unidade tem os pontos atualizados; nomes novos entram no fim da lista e você escolhe a unidade.',
+    bulk_hint_both:'Cole do Excel: Nome e Pontos, uma pessoa por linha (pode incluir uma coluna Unidade: Filial ou Matriz). "Somar" acrescenta ao que a pessoa já tem; "Substituir total" troca pelo valor colado. Nomes novos entram no fim da lista e você escolhe a unidade.',
     save_success_both:'Filial e Matriz publicadas com sucesso!',
     search_collab_placeholder:'Buscar colaborador pelo nome...', clear_search:'Limpar busca',
     ros_panel_btn:'Painel ROS', hse_tools_btn:'Ferramentas HSE', my_performance:'Ver meu desempenho',
@@ -1215,8 +1217,9 @@ const I18N = {
     modal_save:'Salvar e publicar', modal_close:'Fechar',
     points_admin_sub:'Lance aqui somente o total de pontos de cada colaborador. O critério que originou os pontos não é exibido no placar público.',
     add_collaborator:'+ adicionar colaborador', bulk_toggle:'📋 colar em lote (nome + pontos)',
-    bulk_hint:'Cole duas colunas do Excel (Nome e Total), uma pessoa por linha. Quem já existir na lista tem os pontos atualizados; nomes novos são adicionados.',
-    bulk_apply:'Aplicar', bulk_cancel:'Cancelar',
+    bulk_hint:'Cole duas colunas do Excel (Nome e Pontos), uma pessoa por linha. "Somar" acrescenta os pontos ao que a pessoa já tem (use pra lançar o que aconteceu agora). "Substituir total" troca pelo valor colado. Nomes novos são adicionados.',
+    bulk_apply:'Aplicar', bulk_cancel:'Cancelar', bulk_sum:'+ Somar aos pontos', bulk_replace:'Substituir total',
+    bulk_summed:(n,tot)=>`${n} pessoa(s) com pontos somados (${tot>=0?'+':''}${tot} no total)`,
     days_config_label:'Contador "dias sem acidentes" (tela de abertura) — data do último acidente, ou de início da contagem',
     days_config_save:'Salvar',
     welcome_title:'Bem-vindo, time HSE!',
@@ -1271,7 +1274,7 @@ const I18N = {
     board_subtitle_cap:'Workplace Safety Campaign',
     tab_filial:'Branch', tab_matriz:'HQ', tab_geral:'Overall', tab_ambas:'Both',
     edit_choose_unit:'Unit?', edit_unit_missing:'Choose the unit for the rows highlighted in red before saving.',
-    bulk_hint_both:'Paste from Excel: Name and Total, one person per line (you may include a Unit column: Branch/Filial or HQ/Matriz). Anyone already in either unit gets updated; new names go to the end of the list and you pick the unit.',
+    bulk_hint_both:'Paste from Excel: Name and Points, one person per line (you may include a Unit column: Branch/Filial or HQ/Matriz). "Add" adds to what the person already has; "Replace total" overwrites. New names go to the end of the list and you pick the unit.',
     save_success_both:'Branch and HQ published successfully!',
     search_collab_placeholder:'Search employee by name...', clear_search:'Clear search',
     ros_panel_btn:'Incident Reports', hse_tools_btn:'HSE Tools', my_performance:'See my performance',
@@ -1282,8 +1285,9 @@ const I18N = {
     modal_save:'Save and publish', modal_close:'Close',
     points_admin_sub:'Enter only the total points for each employee here. The criteria behind the points is not shown on the public board.',
     add_collaborator:'+ add employee', bulk_toggle:'📋 paste in bulk (name + points)',
-    bulk_hint:'Paste two columns from Excel (Name and Total), one person per line. Anyone already on the list gets their points updated; new names are added.',
-    bulk_apply:'Apply', bulk_cancel:'Cancel',
+    bulk_hint:'Paste two columns from Excel (Name and Points), one person per line. "Add" adds the points to what the person already has (use it for what just happened). "Replace total" overwrites with the pasted value. New names are added.',
+    bulk_apply:'Apply', bulk_cancel:'Cancel', bulk_sum:'+ Add to points', bulk_replace:'Replace total',
+    bulk_summed:(n,tot)=>`${n} person(s) had points added (${tot>=0?'+':''}${tot} in total)`,
     days_config_label:'"Days without accidents" counter (opening screen) — date of last accident, or count start date',
     days_config_save:'Save',
     welcome_title:'Welcome, HSE team!',
@@ -1338,7 +1342,7 @@ const I18N = {
     board_subtitle_cap:'Kampagne für Arbeitssicherheit',
     tab_filial:'Zweigstelle', tab_matriz:'Hauptsitz', tab_geral:'Gesamt', tab_ambas:'Beide',
     edit_choose_unit:'Einheit?', edit_unit_missing:'Bitte wählen Sie die Einheit für die rot markierten Zeilen, bevor Sie speichern.',
-    bulk_hint_both:'Aus Excel einfügen: Name und Gesamt, eine Person pro Zeile (optional eine Spalte Einheit: Filial oder Matriz). Wer bereits in einer Einheit steht, wird aktualisiert; neue Namen kommen ans Ende und Sie wählen die Einheit.',
+    bulk_hint_both:'Aus Excel einfügen: Name und Punkte, eine Person pro Zeile (optional eine Spalte Einheit: Filial oder Matriz). „Addieren" zählt zum bisherigen Stand hinzu; „Gesamt ersetzen" überschreibt. Neue Namen kommen ans Ende und Sie wählen die Einheit.',
     save_success_both:'Zweigstelle und Hauptsitz erfolgreich veröffentlicht!',
     search_collab_placeholder:'Mitarbeiter nach Namen suchen...', clear_search:'Suche löschen',
     ros_panel_btn:'Vorfallmeldungen', hse_tools_btn:'HSE-Werkzeuge', my_performance:'Meine Leistung ansehen',
@@ -1349,8 +1353,9 @@ const I18N = {
     modal_save:'Speichern und veröffentlichen', modal_close:'Schließen',
     points_admin_sub:'Geben Sie hier nur die Gesamtpunktzahl jedes Mitarbeiters ein. Das Kriterium hinter den Punkten wird im öffentlichen Board nicht angezeigt.',
     add_collaborator:'+ Mitarbeiter hinzufügen', bulk_toggle:'📋 Massenimport (Name + Punkte)',
-    bulk_hint:'Fügen Sie zwei Spalten aus Excel ein (Name und Gesamt), eine Person pro Zeile. Wer bereits in der Liste steht, bekommt die Punkte aktualisiert; neue Namen werden hinzugefügt.',
-    bulk_apply:'Anwenden', bulk_cancel:'Abbrechen',
+    bulk_hint:'Fügen Sie zwei Spalten aus Excel ein (Name und Punkte), eine Person pro Zeile. „Addieren" zählt die Punkte zum bisherigen Stand hinzu. „Gesamt ersetzen" überschreibt mit dem eingefügten Wert. Neue Namen werden hinzugefügt.',
+    bulk_apply:'Anwenden', bulk_cancel:'Abbrechen', bulk_sum:'+ Zu Punkten addieren', bulk_replace:'Gesamt ersetzen',
+    bulk_summed:(n,tot)=>`${n} Person(en) mit addierten Punkten (${tot>=0?'+':''}${tot} insgesamt)`,
     days_config_label:'Zähler "Tage ohne Unfälle" (Startbildschirm) — Datum des letzten Unfalls oder Beginn der Zählung',
     days_config_save:'Speichern',
     welcome_title:'Willkommen, HSE-Team!',
@@ -2424,7 +2429,7 @@ function drawEditRows(){
         <option value="filial" ${r.unit==='filial'?'selected':''}>${t('tab_filial')}</option>
         <option value="matriz" ${r.unit==='matriz'?'selected':''}>${t('tab_matriz')}</option>
       </select>` : ''}
-      <input type="number" min="0" value="${r.points}" placeholder="${t('ph_points')}" data-idx="${i}" data-field="points">
+      <input type="number" min="0" value="${r.points}" placeholder="${t('ph_points')}" data-idx="${i}" data-field="points"${r._bumped ? ' class="bumped"' : ''}>
       <button data-idx="${i}" class="rm-row" title="${t('remove_row_title')}">✕</button>
     </div>`;
 
@@ -2518,9 +2523,12 @@ function parseBulkLine(line){
   return { name, points, unit };
 }
 
-document.getElementById('bulkApplyBtn').addEventListener('click', ()=>{
+// mode = 'somar' (acrescenta ao que a pessoa já tem) ou 'substituir' (troca pelo valor colado)
+function applyBulk(mode){
   const lines = bulkTextarea.value.split(/\r?\n/);
-  let updated = 0, added = 0, invalid = 0;
+  let updated = 0, added = 0, invalid = 0, totalSomado = 0;
+  const tocados = new Set();
+  editBuffer.forEach(r => { delete r._bumped; });
 
   lines.forEach(line=>{
     if(!line.trim()) return;
@@ -2531,21 +2539,36 @@ document.getElementById('bulkApplyBtn').addEventListener('click', ()=>{
     const idx = editBuffer.findIndex(r=>normalizeText(r.name) === normalizeText(parsed.name)
       && (!both || !parsed.unit || r.unit === parsed.unit));
     if(idx >= 0){
-      editBuffer[idx].points = parsed.points;
-      updated++;
+      if(mode === 'somar'){
+        // a mesma pessoa pode aparecer mais de uma vez no que foi colado: soma todas
+        editBuffer[idx].points = Math.max(0, (Number(editBuffer[idx].points) || 0) + parsed.points);
+        totalSomado += parsed.points;
+      } else {
+        editBuffer[idx].points = parsed.points;
+      }
+      editBuffer[idx]._bumped = true;
+      if(!tocados.has(idx)){ tocados.add(idx); updated++; }
     } else {
-      editBuffer.push(both ? { name: parsed.name, points: parsed.points, unit: parsed.unit || '' }
-                           : { name: parsed.name, points: parsed.points });
+      const novo = both ? { name: parsed.name, points: Math.max(0, parsed.points), unit: parsed.unit || '' }
+                        : { name: parsed.name, points: Math.max(0, parsed.points) };
+      novo._bumped = true;
+      editBuffer.push(novo);
+      tocados.add(editBuffer.length - 1);
+      if(mode === 'somar') totalSomado += parsed.points;
       added++;
     }
   });
 
   drawEditRows();
-  const partes = [tf('bulk_updated', updated), tf('bulk_added', added)];
+  const partes = mode === 'somar'
+    ? [tf('bulk_summed', updated, totalSomado), tf('bulk_added', added)]
+    : [tf('bulk_updated', updated), tf('bulk_added', added)];
   if(invalid > 0) partes.push(tf('bulk_invalid', invalid));
   bulkNote.textContent = partes.join(' · ') + t('bulk_review');
   bulkTextarea.value = '';
-});
+}
+document.getElementById('bulkSumBtn').addEventListener('click', ()=>applyBulk('somar'));
+document.getElementById('bulkApplyBtn').addEventListener('click', ()=>applyBulk('substituir'));
 
 function saveErrorText(result){
   if(result.error === 'conexao') return t('save_error_connection');
