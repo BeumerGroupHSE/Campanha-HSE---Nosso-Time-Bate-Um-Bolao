@@ -1249,6 +1249,60 @@ body .hse-auth-submit:hover{ background: oklch(88% 0.15 88); }
 #lancArea .lanc-lote{ background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--color-rule) !important; border-radius: 0 !important; }
 #editRows .edit-row{ border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
 </style>
+<style id="anim-v2">
+/* Animações do placar: entrada do pódio, contagem, holofote, troca de aba,
+   mudança de posição, pontos novos e contador de dias. Desligadas com "reduzir movimento". */
+@media (prefers-reduced-motion: no-preference){
+  body.sem-entrada .row{ animation: none; opacity: 1; }
+  .row{ animation-duration: .45s; }
+
+  .anim-entrada .place .degrau{ transform-origin: bottom; animation: sobeDegrau .7s cubic-bezier(.2,.9,.25,1) both; }
+  .anim-entrada .place.p3 .degrau{ animation-delay: .05s; }
+  .anim-entrada .place.p2 .degrau{ animation-delay: .2s; }
+  .anim-entrada .place.p1 .degrau{ animation-delay: .35s; }
+  .anim-entrada .place .place-who, .anim-entrada .place .score, .anim-entrada .place .label{ animation: surge .5s ease-out both; }
+  .anim-entrada .place.p3 :is(.place-who,.score,.label){ animation-delay: .45s; }
+  .anim-entrada .place.p2 :is(.place-who,.score,.label){ animation-delay: .6s; }
+  .anim-entrada .place.p1 :is(.place-who,.score,.label){ animation-delay: .75s; }
+  @keyframes sobeDegrau{ from{ transform: scaleY(0); } to{ transform: scaleY(1); } }
+  @keyframes surge{ from{ opacity: 0; transform: translateY(10px); } to{ opacity: 1; transform: none; } }
+
+  .place.p1 .degrau{ position: relative; overflow: hidden; }
+  .place.p1 .degrau::after{
+    content: ""; position: absolute; inset: 0 auto 0 -60%; width: 45%;
+    background: linear-gradient(100deg, transparent, oklch(99% 0.04 95 / .55), transparent);
+    transform: skewX(-18deg); animation: holofote 7s ease-in-out 1.6s infinite; pointer-events: none;
+  }
+  @keyframes holofote{ 0%{ left: -60%; } 22%, 100%{ left: 130%; } }
+
+  .vem-direita{ animation: daDireita .4s cubic-bezier(.2,.8,.2,1) both; }
+  .vem-esquerda{ animation: daEsquerda .4s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes daDireita{ from{ opacity: 0; transform: translateX(36px); } to{ opacity: 1; transform: none; } }
+  @keyframes daEsquerda{ from{ opacity: 0; transform: translateX(-36px); } to{ opacity: 1; transform: none; } }
+
+  .rank-change{ animation: setaPulsa 1.2s ease-out 2; }
+  @keyframes setaPulsa{ 0%{ transform: scale(1); } 30%{ transform: scale(1.25); } 100%{ transform: scale(1); } }
+
+  .ganho{
+    position: absolute; right: 18px; top: 50%; z-index: 5; pointer-events: none;
+    font: 600 22px var(--font-display); color: var(--color-accent); text-shadow: 0 2px 10px oklch(10% 0.03 152 / .8);
+    animation: ganhoSobe 2.4s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .place .ganho{ right: auto; left: 50%; top: 32%; font-size: 30px; }
+  @keyframes ganhoSobe{
+    0%{ opacity: 0; transform: translate(0, 0) scale(.7); }
+    15%{ opacity: 1; transform: translate(0, -60%) scale(1.1); }
+    70%{ opacity: 1; transform: translate(0, -110%) scale(1); }
+    100%{ opacity: 0; transform: translate(0, -170%) scale(1); }
+  }
+  .row, .place{ position: relative; }
+
+  .days-number .rolo{ display: inline-block; height: 1em; overflow: hidden; line-height: 1; vertical-align: -0.12em; }
+  .days-number .fita{ display: flex; flex-direction: column; transform: translateY(0); transition: transform var(--t) cubic-bezier(.12,.8,.22,1); }
+  .days-number .fita span{ display: block; height: 1em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .days-number.rodando .fita{ transform: translateY(calc(var(--d) * -1em)); }
+}
+</style>
 </head>
 <body class="splash-lock">
 <div class="aurora"><span></span><span></span><span></span></div>
@@ -3587,6 +3641,132 @@ init();
   setLang = function(l){ trocar(l); rotular(); contar(); };
   rotular();
   abrir('pontos');
+})();
+</script>
+<script id="anim-v2">
+/* Animações do placar (ver o estilo #anim-v2). */
+(function(){
+  const reduz = () => reduceMotion();
+  const ORDEM = { filial: 0, matriz: 1, geral: 2 };
+  const SK = 'placarAnteriorV1';
+  // posições e pontos da última visita: assim quem volta vê ▲ e +N do que mudou desde então
+  try{
+    const s = JSON.parse(localStorage.getItem(SK) || 'null');
+    if(s){ Object.assign(prevPositions, s.pos || {}); Object.assign(prevPoints, s.pts || {}); }
+  }catch(e){}
+  function salvar(){
+    try{ localStorage.setItem(SK, JSON.stringify({ pos: prevPositions, pts: prevPoints })); }catch(e){}
+  }
+
+  function contar(score, alvo, big, atraso){
+    setTimeout(() => {
+      const ini = performance.now(), dur = 1100;
+      (function passo(agora){
+        const p = Math.min(1, (agora - ini) / dur);
+        const v = Math.round((1 - Math.pow(1 - p, 3)) * alvo);
+        score.innerHTML = digitTiles(v, big);
+        if(p < 1) requestAnimationFrame(passo);
+      })(ini);
+    }, atraso);
+  }
+
+  function ganho(el, n, atraso){
+    setTimeout(() => {
+      const s = document.createElement('span'); s.className = 'ganho'; s.setAttribute('aria-hidden', 'true'); s.textContent = '+' + n;
+      el.appendChild(s); setTimeout(() => s.remove(), 2600);
+    }, atraso);
+  }
+
+  function animarEntrada(arena, dir){
+    arena.classList.remove('anim-entrada'); void arena.offsetWidth;
+    arena.classList.add('anim-entrada');
+    if(dir > 0) arena.classList.add('vem-direita');
+    if(dir < 0) arena.classList.add('vem-esquerda');
+    arena.querySelectorAll('.row').forEach(r => { r.style.animation = 'none'; void r.offsetWidth; r.style.animation = ''; });
+    arena.querySelectorAll('.place').forEach(pl => {
+      const sc = pl.querySelector('.score'); if(!sc) return;
+      const alvo = parseInt(sc.getAttribute('aria-label'), 10) || 0;
+      const p1 = pl.classList.contains('p1');
+      const atraso = p1 ? 750 : (pl.classList.contains('p2') ? 600 : 450);
+      sc.innerHTML = digitTiles(0, p1);
+      contar(sc, alvo, p1, atraso + 40);
+    });
+  }
+
+  const original = renderBoard;
+  let ultima = null, primeira = true;
+  renderBoard = function(){
+    const antes = new Map();
+    document.querySelectorAll('#board [data-celebrate]').forEach(e => antes.set(e.dataset.celebrate, e.getBoundingClientRect().top));
+    const ptsAntes = { ...prevPoints };
+    const trocou = ultima !== null && ultima !== currentUnit;
+    const entrada = primeira || trocou;
+    document.body.classList.toggle('sem-entrada', !entrada);
+    original();
+    const dir = trocou ? Math.sign(ORDEM[currentUnit] - ORDEM[ultima]) : 0;
+    ultima = currentUnit;
+    const arena = document.querySelector('#board .arena');
+    requestAnimationFrame(() => requestAnimationFrame(salvar));
+    if(!arena) return;
+    if(reduz()){ primeira = false; return; }
+
+    if(entrada){
+      const sp = document.querySelector('.splash');
+      const anim = () => animarEntrada(arena, dir);
+      if(sp && !sp.classList.contains('hide')){
+        // a abertura ainda está na tela: espera ela sair para o pódio subir à vista
+        arena.style.visibility = 'hidden';
+        const obs = new MutationObserver(() => { if(sp.classList.contains('hide')){ obs.disconnect(); arena.style.visibility = ''; if(arena.isConnected) anim(); } });
+        obs.observe(sp, { attributes: true, attributeFilter: ['class'] });
+      } else anim();
+      primeira = false;
+    } else {
+      // quem mudou de posição desliza do lugar antigo para o novo
+      document.querySelectorAll('#board [data-celebrate]').forEach(e => {
+        const t0 = antes.get(e.dataset.celebrate); if(t0 == null) return;
+        const dy = t0 - e.getBoundingClientRect().top;
+        if(Math.abs(dy) > 2) e.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 800, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      });
+    }
+
+    // "+N" sobre quem acabou de pontuar
+    const lista = [];
+    document.querySelectorAll('#board [data-celebrate]').forEach(e => {
+      const k = e.dataset.celebrate, nome = k.split('::')[1];
+      const r = getRows(currentUnit).find(x => normalizeText(x.name) === nome); if(!r) return;
+      const a = ptsAntes[k];
+      if(a !== undefined && r.points > a) lista.push([e, r.points - a]);
+    });
+    const mostrar = (pausa) => lista.forEach(([e, n], i) => ganho(e, n, pausa + Math.min(i, 8) * 180));
+    const spl = document.querySelector('.splash');
+    if(entrada && spl && !spl.classList.contains('hide')){
+      const o = new MutationObserver(() => { if(spl.classList.contains('hide')){ o.disconnect(); mostrar(1500); } });
+      o.observe(spl, { attributes: true, attributeFilter: ['class'] });
+    } else mostrar(entrada ? 1500 : 300);
+  };
+
+  // contador de dias: dígitos rolam como placar eletrônico
+  const contadorOriginal = animateDaysCounter;
+  animateDaysCounter = function(alvo, ms){
+    const el = document.getElementById('daysNumber');
+    if(!el || reduz() || alvo <= 0) return contadorOriginal(alvo, ms);
+    const s = String(alvo);
+    el.classList.remove('rodando');
+    el.setAttribute('aria-label', s);
+    el.innerHTML = s.split('').map((d, i) => {
+      const fita = Array.from({ length: 30 }, (_, n) => `<span>${n % 10}</span>`).join('');
+      const t = (ms / 1000) * (0.55 + 0.45 * (i + 1) / s.length);
+      return `<span class="rolo" aria-hidden="true"><span class="fita" style="--d:${20 + +d};--t:${t.toFixed(2)}s">${fita}</span></span>`;
+    }).join('');
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('rodando')));
+  };
+
+  // painel do ADM: o total pisca em dourado ao clicar em +5/+10/+30
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.adm-mais'); if(!b || reduz()) return;
+    const inp = b.closest('.edit-row')?.querySelector('input[data-field=points]'); if(!inp) return;
+    inp.animate([{ backgroundColor: 'oklch(84% 0.16 85 / .5)', transform: 'scale(1.1)' }, { backgroundColor: 'oklch(19% 0.04 152)', transform: 'scale(1)' }], { duration: 500, easing: 'ease-out' });
+  });
 })();
 </script>
 </body>
