@@ -1258,7 +1258,6 @@ body .hse-auth-submit:hover{ background: oklch(88% 0.15 88); }
       <img src="./assets/logo-beumer.png" alt="Beumer Group">
     </div>
     <div class="splash-title" data-i18n="board_title">Nosso Time Bate um Bolão</div>
-    <div class="splash-sub" data-i18n="board_subtitle_cap">Campanha de Segurança do Trabalho</div>
     <div class="splash-days-wrap" id="splashDaysWrap">
       <div class="splash-days-inner">
         <div class="splash-days-banner" id="splashDaysBanner">
@@ -1287,7 +1286,6 @@ body .hse-auth-submit:hover{ background: oklch(88% 0.15 88); }
     </div>
     <div class="campaign">
       <h1 data-i18n="board_title">Nosso Time Bate um Bolão</h1>
-      <p data-i18n="board_subtitle">Campanha de segurança do trabalho</p>
     </div>
     <div class="header-right">
       <div class="lang-switch">
@@ -1360,7 +1358,6 @@ body .hse-auth-submit:hover{ background: oklch(88% 0.15 88); }
   <div class="overlay" id="perfOverlay">
     <div class="modal">
       <h2 data-i18n="perf_title">Meu desempenho</h2>
-      <div class="sub" data-i18n="perf_sub">Selecione seu nome pra ver sua posição e o quanto falta pra subir no ranking.</div>
 
       <select id="perfSelect">
         <option value="" data-i18n="perf_select_default">Selecione seu nome...</option>
@@ -1377,7 +1374,6 @@ body .hse-auth-submit:hover{ background: oklch(88% 0.15 88); }
   <div class="overlay" id="infoOverlay">
     <div class="modal">
       <h2 data-i18n="how_title">Como funciona a pontuação</h2>
-      <div class="sub" data-i18n="how_sub">Cada ação de segurança soma pontos pro seu total. Confira o valor de cada critério:</div>
 
       <div class="info-group">
         <div class="info-badge pts5">5 pts</div>
@@ -3462,13 +3458,13 @@ init();
   const P = {}; abas.forEach(([k]) => { P[k] = el('section', 'adm-pane'); P[k].dataset.aba = k; body.appendChild(P[k]); });
 
   // Pontos: unidade + busca, cabeçalho de colunas, lista, adicionar
-  const sub = raiz.querySelector('.sub'); sub.removeAttribute('data-i18n'); sub.dataset.tt = 'sub';
+  raiz.querySelector('.sub').remove();
   const barra = el('div', 'adm-barra');
   barra.appendChild(raiz.querySelector('.unit-toggle'));
   const busca = el('input', 'adm-busca'); busca.type = 'search'; 
   barra.appendChild(busca);
   const cols = el('div', 'adm-cols', '<span data-tt="colab"></span><span data-tt="somar"></span><span data-tt="total"></span><span class="sr" data-tt="remover"></span>');
-  P.pontos.append(sub, barra, cols, $('editRows'), $('addRowBtn'));
+  P.pontos.append(barra, cols, $('editRows'), $('addRowBtn'));
   $('addRowBtn').removeAttribute('data-i18n'); $('addRowBtn').dataset.tt = 'add';
 
   // Lote
@@ -3477,7 +3473,7 @@ init();
   P.hist.appendChild($('lancArea')); $('lancToggleBtn').hidden = true;
   // Contador
   const dias = raiz.querySelector('.days-config-box');
-  const dl = dias.querySelector('label'); dl.removeAttribute('data-i18n'); dl.innerHTML = '<strong data-tt="diaT"></strong><span data-tt="diaS"></span>';
+  const dl = dias.querySelector('label'); dl.removeAttribute('data-i18n'); dl.innerHTML = '<strong data-tt="diaT"></strong>';
   P.contador.appendChild(dias);
 
   // ---- rodapé fixo
