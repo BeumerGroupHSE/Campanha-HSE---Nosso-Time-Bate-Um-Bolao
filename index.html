@@ -1303,6 +1303,32 @@ body .hse-auth-submit:hover{ background: oklch(88% 0.15 88); }
   .days-number.rodando .fita{ transform: translateY(calc(var(--d) * -1em)); }
 }
 </style>
+<style id="splash-cal">
+/* abertura: calendário de destacar até os dias sem acidentes */
+.splash-top.has-days-banner{ transform: translateY(-170px) !important; }
+@media (max-width: 560px){ .splash-top.has-days-banner{ transform: translateY(-120px) !important; } }
+.splash-days-wrap.cal-on{ display: block !important; width: auto !important; }
+.splash-days-wrap.cal-on .splash-days-banner{ display: none !important; }
+.cal{ display: flex; flex-direction: column; align-items: center; margin-top: 28px; }
+.cal-bloco{ position: relative; width: 340px; height: 340px; perspective: 1600px; }
+.cal-folha{ position: absolute; inset: 0; background: oklch(96% 0.012 95); color: oklch(20% 0.04 152); border-radius: 14px; display: flex; flex-direction: column; align-items: center; overflow: hidden;
+  box-shadow: 0 14px 30px oklch(6% 0.02 152 / .35); transform-origin: top center; backface-visibility: hidden; }
+.cal-folha .cal-cab{ width: 100%; padding: 14px 0 12px; background: oklch(55% 0.17 25); color: #fff; font: 700 30px var(--font-display); text-align: center; letter-spacing: .08em; text-transform: uppercase; }
+.cal-folha .cal-meio{ font: 700 140px/1 var(--font-display); margin-top: 22px; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.cal-folha .cal-pe{ font: 600 18px var(--font-body); letter-spacing: .18em; text-transform: uppercase; color: oklch(40% 0.03 152); margin-top: 14px; }
+.cal-folha.cal-final .cal-cab{ background: var(--color-accent); color: oklch(20% 0.04 152); }
+.cal-argolas{ position: absolute; top: -12px; left: 0; right: 0; display: flex; justify-content: space-around; padding: 0 52px; z-index: 200; }
+.cal-argolas i{ width: 14px; height: 30px; border-radius: 7px; background: oklch(35% 0.02 152); box-shadow: inset 0 0 0 3px oklch(25% 0.02 152); }
+.cal-rot{ white-space: nowrap; margin: 26px 0 0; font: 500 18px var(--font-body); color: var(--color-muted); text-align: center; opacity: 0; }
+@media (max-width: 560px){
+  .cal-bloco{ width: 260px; height: 260px; }
+  .cal-folha .cal-cab{ font-size: 22px; padding: 10px 0 9px; }
+  .cal-folha .cal-meio{ font-size: 100px; margin-top: 18px; }
+  .cal-folha .cal-pe{ font-size: 14px; }
+  .cal-argolas{ padding: 0 40px; }
+  .cal-rot{ font-size: 15px; padding: 0 20px; white-space: normal; }
+}
+</style>
 </head>
 <body class="splash-lock">
 <div class="aurora"><span></span><span></span><span></span></div>
@@ -3767,6 +3793,69 @@ init();
     const inp = b.closest('.edit-row')?.querySelector('input[data-field=points]'); if(!inp) return;
     inp.animate([{ backgroundColor: 'oklch(84% 0.16 85 / .5)', transform: 'scale(1.1)' }, { backgroundColor: 'oklch(19% 0.04 152)', transform: 'scale(1)' }], { duration: 500, easing: 'ease-out' });
   });
+})();
+</script>
+<script id="splash-cal">
+/* Abertura em calendário: as folhas se destacam mês a mês desde o último acidente
+   até uma folha dourada com o total de dias sem acidentes. */
+(function(){
+  const TX = {
+    pt:{ cab:'Dias sem acidentes', pe:'e contando', rot:'sem acidentes de trabalho · desde {d}', meses:['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'] },
+    en:{ cab:'Days without accidents', pe:'and counting', rot:'without work accidents · since {d}', meses:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] },
+    de:{ cab:'Unfallfreie Tage', pe:'und es geht weiter', rot:'ohne Arbeitsunfall · seit {d}', meses:['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'] }
+  };
+  const T = (k) => (TX[currentLang] || TX.pt)[k];
+  const clamp = (x) => Math.min(1, Math.max(0, x));
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const eOut = x => 1 - Math.pow(1 - x, 3);
+  const eIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+  showDiasSemAcidentesBanner = function(){
+    const wrap = document.getElementById('splashDaysWrap');
+    const top = document.querySelector('.splash-top');
+    if(!wrap) return false;
+    const base = parseDataFlexivelNav(data.diasSemAcidentesDesde);
+    if(!base) return false;
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0); base.setHours(0, 0, 0, 0);
+    const dias = Math.round((hoje - base) / 864e5);
+    if(dias < 0) return false;
+    const fmt = n => n.toLocaleString(currentLang === 'en' ? 'en-US' : currentLang === 'de' ? 'de-DE' : 'pt-BR');
+    const desde = base.toLocaleDateString('pt-BR');
+
+    const meses = [];
+    for(let d = new Date(base.getFullYear(), base.getMonth(), 1); d <= hoje; d.setMonth(d.getMonth() + 1)) meses.push([T('meses')[d.getMonth()], d.getFullYear()]);
+    const cal = document.createElement('div'); cal.className = 'cal';
+    cal.innerHTML = `<div class="cal-bloco" role="img" aria-label="${dias} ${T('cab')}"><div class="cal-argolas" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="cal-folha cal-final" aria-hidden="true"><div class="cal-cab">${T('cab')}</div><div class="cal-meio" id="calNum">${fmt(dias)}</div><div class="cal-pe">${T('pe')}</div></div></div>
+      <p class="cal-rot">${T('rot').replace('{d}', desde)}</p>`;
+    const bloco = cal.querySelector('.cal-bloco');
+    const folhas = meses.map(([m, a], i) => {
+      const f = document.createElement('div'); f.className = 'cal-folha'; f.setAttribute('aria-hidden', 'true'); f.style.zIndex = 150 - i;
+      f.innerHTML = `<div class="cal-cab">${a}</div><div class="cal-meio">${m}</div><div class="cal-pe">&nbsp;</div>`;
+      bloco.appendChild(f); return f;
+    });
+    wrap.querySelector('.cal')?.remove();
+    wrap.appendChild(cal); wrap.classList.add('show', 'cal-on');
+    if(top) top.classList.add('has-days-banner');
+    const num = cal.querySelector('#calNum'), rot = cal.querySelector('.cal-rot');
+
+    if(reduceMotion()){ folhas.forEach(f => f.remove()); rot.style.opacity = 1; return true; }
+    // folhas aceleram no meio e desaceleram no fim; o total conta junto
+    const t0 = 450, dur = 2200, n = folhas.length, ini = performance.now();
+    (function quadro(){
+      const t = performance.now() - ini;
+      bloco.style.opacity = eOut(seg(t, 0, 450)); bloco.style.transform = `translateY(${(1 - eOut(seg(t, 0, 550))) * 26}px)`;
+      folhas.forEach((f, i) => {
+        const a = t0 + dur * eIO(i / n), p = seg(t, a, a + 260);
+        f.style.transform = `rotateX(${p * 115}deg) translateY(${p * 40}px)`;
+        f.style.opacity = p >= 1 ? 0 : 1;
+      });
+      num.textContent = fmt(Math.round(eOut(seg(t, t0, t0 + dur + 300)) * dias));
+      rot.style.opacity = eOut(seg(t, t0 + dur, t0 + dur + 500));
+      if(t < t0 + dur + 600) requestAnimationFrame(quadro);
+    })();
+    return true;
+  };
 })();
 </script>
 </body>
